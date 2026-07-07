@@ -71,7 +71,7 @@ public class ChatMessageService {
                         .findById(id)
                         .orElseThrow(
                                 () -> new RuntimeException(
-                                        "Message not found"));
+                                        "Message not Founded"));
 
         message.setIsRead(true);
 
