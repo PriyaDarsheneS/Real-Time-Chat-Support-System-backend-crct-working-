@@ -4,43 +4,90 @@ import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
 @Entity
+@Table(name = "ChatMessages")
 public class ChatMessage {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @Column(name = "messageId")
+    private Long messageId;
 
-    private Long sessionId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "session_id", nullable = false)
+     private ChatSession chatSession;
 
+    @Column(name = "senderId", nullable = false, length = 50)
     private String senderId;
 
+    @Column(name = "receiverId", nullable = false, length = 50)
     private String receiverId;
 
-    @Column(length = 500)
+    @Column(name = "content", nullable = false, columnDefinition = "TEXT")
     private String content;
 
+    @Column(name = "timestamp")
     private LocalDateTime timestamp;
 
-    private Boolean isRead;
+    @Column(name = "isRead")
+    private Boolean isRead = false;
+
+    @Column(name = "messageType", columnDefinition = "ENUM('TEXT','FILE','IMAGE','SYSTEM') default 'TEXT'")
+    private String messageType = "TEXT";
+
+    @Column(name = "edited")
+    private Boolean edited = false;
+
+    @Column(name = "edited_timestamp")
+    private LocalDateTime editedTimestamp;
+
+    @Column(name = "delivery_status", columnDefinition = "ENUM('SENT','DELIVERED','READ','FAILED') default 'SENT'")
+    private String deliveryStatus = "SENT";
 
     public ChatMessage() {
     }
 
+    @PrePersist
+    protected void onCreate() {
+        if (timestamp == null) {
+            timestamp = LocalDateTime.now();
+        }
+        if (isRead == null) {
+            isRead = false;
+        }
+        if (messageType == null || messageType.isBlank()) {
+            messageType = "TEXT";
+        }
+        if (edited == null) {
+            edited = false;
+        }
+        if (deliveryStatus == null || deliveryStatus.isBlank()) {
+            deliveryStatus = "SENT";
+        }
+    }
+
+    public Long getMessageId() {
+        return messageId;
+    }
+
+    public void setMessageId(Long messageId) {
+        this.messageId = messageId;
+    }
+
     public Long getId() {
-        return id;
+        return messageId;
     }
 
     public void setId(Long id) {
-        this.id = id;
+        this.messageId = id;
     }
 
-    public Long getSessionId() {
-        return sessionId;
-    }
+    public ChatSession getChatSession() {
+    return chatSession;
+}
 
-    public void setSessionId(Long sessionId) {
-        this.sessionId = sessionId;
-    }
+public void setChatSession(ChatSession chatSession) {
+    this.chatSession = chatSession;
+}
 
     public String getSenderId() {
         return senderId;
@@ -80,5 +127,37 @@ public class ChatMessage {
 
     public void setIsRead(Boolean isRead) {
         this.isRead = isRead;
+    }
+
+    public String getMessageType() {
+        return messageType;
+    }
+
+    public void setMessageType(String messageType) {
+        this.messageType = messageType;
+    }
+
+    public Boolean getEdited() {
+        return edited;
+    }
+
+    public void setEdited(Boolean edited) {
+        this.edited = edited;
+    }
+
+    public LocalDateTime getEditedTimestamp() {
+        return editedTimestamp;
+    }
+
+    public void setEditedTimestamp(LocalDateTime editedTimestamp) {
+        this.editedTimestamp = editedTimestamp;
+    }
+
+    public String getDeliveryStatus() {
+        return deliveryStatus;
+    }
+
+    public void setDeliveryStatus(String deliveryStatus) {
+        this.deliveryStatus = deliveryStatus;
     }
 }

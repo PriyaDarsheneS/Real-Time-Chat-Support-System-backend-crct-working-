@@ -7,5 +7,5 @@ import java.util.List;
 public interface ChatMessageRepository
         extends JpaRepository<ChatMessage, Long> {
 
-    List<ChatMessage> findBySessionIdOrderByTimestampAsc(Long sessionId);
+    List<ChatMessage> findByChatSessionSessionIdOrderByTimestampAsc(Long sessionId);
 }

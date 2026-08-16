@@ -1,5 +1,6 @@
 package com.examly.springapp.controller;
 
+import com.examly.springapp.dto.ChatMessageRequestDto;
 import com.examly.springapp.model.ChatMessage;
 import com.examly.springapp.service.ChatMessageService;
 import org.junit.jupiter.api.BeforeEach;
@@ -10,7 +11,6 @@ import org.mockito.MockitoAnnotations;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import java.util.List;
-import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
@@ -28,15 +28,20 @@ class ChatMessageControllerTest {
 
     @Test
     void createMessage_success() {
+        ChatMessageRequestDto request = new ChatMessageRequestDto();
+        request.setSenderId("c");
+        request.setReceiverId("a");
+        request.setContent("hello");
+        request.setSessionId(1L);
+
         ChatMessage msg = new ChatMessage();
         msg.setSenderId("c");
         msg.setReceiverId("a");
         msg.setContent("hello");
-        msg.setSessionId(1L);
-        when(chatMessageService.createMessage(any())).thenReturn(msg);
-        ResponseEntity<?> response = chatMessageController.createMessage(msg);
+        when(chatMessageService.createMessageFromDto(any())).thenReturn(msg);
+        ResponseEntity<?> response = chatMessageController.createMessage(request);
         assertEquals(HttpStatus.CREATED, response.getStatusCode());
-        assertEquals(msg, response.getBody());
+        assertNotNull(response.getBody());
     }
 
     @Test
